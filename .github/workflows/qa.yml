@@ -1,0 +1,63 @@
+name: QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * 1' # 매주 월요일 09:00 KST 회귀 실행
+
+jobs:
+  salesforce:
+    name: Salesforce API + E2E
+    runs-on: ubuntu-latest
+    env:
+      SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}
+      SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+      SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Install Chromium
+        if: env.SF_CLIENT_ID != ''
+        run: npx playwright install --with-deps chromium
+      - name: API tests
+        if: env.SF_CLIENT_ID != ''
+        run: npm run test:api
+      - name: E2E tests
+        if: env.SF_CLIENT_ID != ''
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+  ai-eval:
+    name: AI assistant eval
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run promptfoo
+        if: env.ANTHROPIC_API_KEY != ''
+        run: npm run test:ai
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-eval-report
+          path: ai-tests/output/
+          retention-days: 14

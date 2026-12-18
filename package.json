@@ -1,0 +1,21 @@
+{
+  "name": "sf-qa-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Salesforce CRM 영업 파이프라인 + AI 어시스턴트 품질검증 포트폴리오",
+  "scripts": {
+    "test": "playwright test",
+    "test:e2e": "playwright test --project=e2e",
+    "test:api": "playwright test --project=api",
+    "test:ai": "promptfoo eval -c ai-tests/promptfooconfig.yaml -o ai-tests/output/results.html -o ai-tests/output/results.json --no-cache",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.0.0",
+    "dotenv": "^17.0.0",
+    "promptfoo": "^0.128.0",
+    "typescript": "^5.9.0"
+  }
+}
