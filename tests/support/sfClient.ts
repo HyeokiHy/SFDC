@@ -36,6 +36,8 @@ export async function getSession(): Promise<SfSession> {
   }
   const body = await res.json();
   await ctx.dispose();
+  // 진단용: 발급된 토큰의 권한 범위만 출력 (토큰 값은 출력하지 않음)
+  console.log(`[sf-auth] granted scope: ${body.scope ?? '(not returned)'}`);
   cached = { accessToken: body.access_token, instanceUrl: body.instance_url };
   return cached;
 }
