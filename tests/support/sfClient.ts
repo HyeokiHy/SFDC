@@ -29,7 +29,6 @@ export async function getSession(): Promise<SfSession> {
       grant_type: 'client_credentials',
       client_id: required('SF_CLIENT_ID'),
       client_secret: required('SF_CLIENT_SECRET'),
-      scope: 'api web', // UI 세션(frontdoor) 발급에 web scope 필요
     },
   });
   if (!res.ok()) {
