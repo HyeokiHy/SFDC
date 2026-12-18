@@ -56,10 +56,12 @@ Salesforce 영업 파이프라인과 CRM AI 어시스턴트의 품질을 **API �
 
 ### 1. Salesforce 준비
 1. [Developer Edition](https://developer.salesforce.com/signup) 가입 (무료). 사용자 언어는 **English**로 둡니다.
-2. Setup → **External Client App Manager** → 새 앱 생성
-   - OAuth 활성화, Scope: `api`, `web`, `refresh_token`
-   - **Client Credentials Flow** 활성화, Run As 사용자로 본인 지정
-3. Consumer Key / Secret을 확인합니다.
+2. [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli)로 인증 URL을 발급합니다 (API·E2E 모두 사용).
+   ```bash
+   sf org login web --alias qa --instance-url https://<your-domain>.develop.my.salesforce.com
+   sf org display --target-org qa --verbose   # "Sfdx Auth Url" 값 → SF_AUTH_URL
+   ```
+3. (선택) API 테스트만 돌릴 경우 External Client App의 Client Credentials Flow도 쓸 수 있습니다. 단, 이 방식의 토큰은 `api` scope만 받아 UI 세션을 열 수 없으므로 E2E에는 사용할 수 없습니다.
 
 ### 2. 로컬 실행
 ```bash
@@ -73,7 +75,7 @@ npm run report              # Playwright HTML 리포트
 ```
 
 ### 3. CI
-GitHub 레포 Settings → Secrets and variables → Actions에 `SF_LOGIN_URL`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET`, `ANTHROPIC_API_KEY`를 등록하면 PR·push·매주 월요일에 자동 실행됩니다. 리포트는 Actions 실행 결과의 Artifacts에서 받을 수 있습니다.
+GitHub 레포 Settings → Secrets and variables → Actions에 `SF_AUTH_URL`(필수), `SF_LOGIN_URL`·`SF_CLIENT_ID`·`SF_CLIENT_SECRET`(선택), `ANTHROPIC_API_KEY`(선택)를 등록하면 PR·push·매주 월요일에 자동 실행됩니다. 리포트는 Actions 실행 결과의 Artifacts에서 받을 수 있습니다.
 
 ## 결과
 

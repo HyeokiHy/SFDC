@@ -16,6 +16,7 @@ jobs:
       SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}
       SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
       SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+      SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,13 +26,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - name: Install Chromium
-        if: env.SF_CLIENT_ID != ''
+        if: env.SF_CLIENT_ID != '' || env.SF_AUTH_URL != ''
         run: npx playwright install --with-deps chromium
       - name: API tests
-        if: env.SF_CLIENT_ID != ''
+        if: env.SF_CLIENT_ID != '' || env.SF_AUTH_URL != ''
         run: npm run test:api
       - name: E2E tests
-        if: env.SF_CLIENT_ID != ''
+        if: env.SF_AUTH_URL != ''
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
