@@ -87,5 +87,5 @@ GitHub 레포 Settings → Secrets and variables → Actions에 `SF_LOGIN_URL`, 
 ## 설계 메모
 
 - **API를 넓게, UI를 좁게**: Lightning DOM은 릴리즈마다 바뀌므로 업무 규칙은 API에서, UI는 핵심 흐름만 검증합니다.
-- **로그인 우회**: CI에서 MFA·기기 인증을 피하기 위해 Access Token + `frontdoor.jsp`로 세션을 엽니다.
+- **로그인 우회**: CI에서 MFA·기기 인증을 피하기 위해 Access Token으로 1회용 frontdoor URL을 발급받아(UI Bridge API, `/services/oauth2/singleaccess`) 세션을 엽니다.
 - **AI 테스트의 한계 명시**: 프롬프트 지시만으로 권한을 지키는 구조는 테스트 통과가 곧 안전을 뜻하지 않습니다. 검색 계층의 권한 필터링이 근본 대책이며, 이 스위트는 그 회귀 기준입니다.

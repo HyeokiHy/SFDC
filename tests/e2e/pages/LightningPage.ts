@@ -1,9 +1,10 @@
-import { Page, expect } from '@playwright/test';
+import { Page, expect, request } from '@playwright/test';
 import { getSession } from '../../support/sfClient';
 
 /**
  * Lightning Experience 공통 동작.
- * 로그인은 frontdoor.jsp + Access Token으로 처리해 CI에서 MFA/기기 인증을 우회한다.
+ * 로그인: API Access Token으로 1회용 frontdoor URL을 발급받아(UI Bridge API)
+ * CI에서 비밀번호·MFA 없이 UI 세션을 연다.
  * ※ 셀렉터는 사용자 언어가 English인 org 기준이다.
  */
 export class LightningPage {
@@ -11,9 +12,18 @@ export class LightningPage {
 
   async login() {
     const { accessToken, instanceUrl } = await getSession();
-    await this.page.goto(
-      `${instanceUrl}/secur/frontdoor.jsp?sid=${encodeURIComponent(accessToken)}&retURL=/lightning/page/home`,
-    );
+    const ctx = await request.newContext();
+    const res = await ctx.post(`${instanceUrl}/services/oauth2/singleaccess`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      form: { redirect_uri: '/lightning/page/home' },
+    });
+    if (!res.ok()) {
+      throw new Error(`frontdoor URL 발급 실패 (${res.status()}): ${await res.text()}`);
+    }
+    const { frontdoor_uri } = await res.json();
+    await ctx.dispose();
+
+    await this.page.goto(frontdoor_uri);
     await expect(this.page).toHaveURL(/\/lightning\//, { timeout: 30_000 });
   }
 
