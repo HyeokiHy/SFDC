@@ -50,6 +50,7 @@ jobs:
   # 기본 공유 설정을 바꾸면 org가 공유를 다시 계산한다. 그동안은 공유 규칙을 배포할 수 없어 먼저 따로 배포한다.
   deploy:
     name: Deploy to org (manual)
+    concurrency: salesforce-org-deploy
     if: github.event_name == 'workflow_dispatch' && inputs.deploy != 'none'
     runs-on: ubuntu-latest
     env:
@@ -75,6 +76,7 @@ jobs:
 
   permissions:
     name: Permission matrix (dry run)
+    concurrency: salesforce-org-deploy
     runs-on: ubuntu-latest
     env:
       SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}

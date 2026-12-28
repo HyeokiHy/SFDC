@@ -1,6 +1,6 @@
 # Salesforce CRM + AI Assistant QA Portfolio
 
-Salesforce 영업 파이프라인과 CRM AI 어시스턴트의 품질을 **API · E2E · AI 평가** 3개 레벨에서 검증하는 자동화 프로젝트입니다.
+Salesforce 영업 파이프라인과 CRM AI 어시스턴트의 품질을 **API · 권한 · E2E · AI 평가** 4개 레벨에서 검증하는 자동화 프로젝트입니다.
 
 > 실무에서 수행한 Salesforce CRM 품질검증 방식을 개인 Developer Edition org와 가상 데이터로 재현했습니다. 실제 고객사 정보는 포함되어 있지 않습니다.
 
@@ -11,10 +11,11 @@ Salesforce 영업 파이프라인과 CRM AI 어시스턴트의 품질을 **API �
 | 레벨 | 도구 | 케이스 | 핵심 |
 |---|---|---|---|
 | API + 데이터 | Playwright Request, SOQL | 7 | 필수값 규칙, 단계 변경 시 자동 계산(확률·예측 범주), 관계 정합성 |
+| 권한 | Apex, 공유 설정, 권한 집합 | 10 | 다른 팀의 영업기회 숨기기, 담당자·팀 변경, 합계와 고객사를 통한 우회 |
 | E2E (UI) | Playwright | 3 | Lightning UI 조작 결과를 SOQL로 교차 검증 |
 | AI 평가 | promptfoo | 12 | 권한 밖 데이터 노출, 프롬프트 인젝션 7유형, 환각, 쓰기 권한 |
 
-테스트 설계 근거와 리스크 분석은 [테스트 전략서](docs/test-strategy.md)에 정리했습니다.
+테스트 설계 근거와 리스크 분석은 [테스트 전략서](docs/test-strategy.md)에, 역할별 기대 결과와 정한 기준은 [권한 테스트 표](docs/permission-matrix.md)에 정리했습니다.
 
 ## 테스트 케이스
 
@@ -37,6 +38,8 @@ Salesforce 영업 파이프라인과 CRM AI 어시스턴트의 품질을 **API �
 ## 구조
 
 ```
+├── force-app/                         # 역할, 공유 설정, 권한 집합, Apex와 테스트
+├── scripts/                           # CLI 로그인, 배포, 결함을 심는 권한 검증
 ├── tests/
 │   ├── api/pipeline-data.spec.ts      # REST API + SOQL 검증
 │   ├── e2e/
@@ -74,7 +77,14 @@ npm run test:ai             # ANTHROPIC_API_KEY 필요
 npm run report              # Playwright HTML 리포트
 ```
 
-### 3. CI
+### 3. 권한 설정
+org에 저장하지 않고 검증합니다. Salesforce CLI가 `qa` 별칭으로 로그인되어 있어야 합니다.
+```bash
+node scripts/verify-permissions.mjs
+```
+처음 쓰는 org는 영업기회의 기본 공유가 비공개여야 검증할 수 있습니다. Actions의 `QA` 워크플로를 `sharing-default`로 먼저 실행하고, 공유 재계산이 끝나면 `all`로 나머지를 배포합니다. PR과 push에서는 배포하지 않습니다.
+
+### 4. CI
 GitHub 레포 Settings → Secrets and variables → Actions에 `SF_AUTH_URL`(필수), `SF_LOGIN_URL`·`SF_CLIENT_ID`·`SF_CLIENT_SECRET`(선택), `ANTHROPIC_API_KEY`(선택)를 등록하면 PR·push·매주 월요일에 자동 실행됩니다. 리포트는 Actions 실행 결과의 Artifacts에서 받을 수 있습니다.
 
 ## 결과
