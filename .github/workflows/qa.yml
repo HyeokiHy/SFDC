@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: org에 실제로 배포할 범위 (기본은 배포하지 않음)
+        type: choice
+        options: [none, sharing-default, all]
+        default: none
   schedule:
     - cron: '0 0 * * 1' # 매주 월요일 09:00 KST 회귀 실행
 
@@ -40,6 +46,54 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+  # 기본 공유 설정을 바꾸면 org가 공유를 다시 계산한다. 그동안은 공유 규칙을 배포할 수 없어 먼저 따로 배포한다.
+  deploy:
+    name: Deploy to org (manual)
+    concurrency: salesforce-org-deploy
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy != 'none'
+    runs-on: ubuntu-latest
+    env:
+      SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}
+      SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+      SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+      SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@2.162.7
+      - name: Log in
+        run: ./scripts/sf-login.sh
+      - name: Deploy organization-wide default
+        if: inputs.deploy == 'sharing-default'
+        run: ./scripts/sf-deploy.sh --source-dir force-app/main/default/objects --wait 20
+      - name: Deploy everything
+        if: inputs.deploy == 'all'
+        run: ./scripts/sf-deploy.sh --source-dir force-app --test-level RunSpecifiedTests --tests OpportunityVisibilityTest --wait 20
+
+  permissions:
+    name: Permission matrix (dry run)
+    concurrency: salesforce-org-deploy
+    runs-on: ubuntu-latest
+    env:
+      SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}
+      SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+      SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+      SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@2.162.7
+      - name: Log in
+        run: ./scripts/sf-login.sh
+      - name: Verify permissions and planted defects
+        run: node scripts/verify-permissions.mjs
 
   ai-eval:
     name: AI assistant eval

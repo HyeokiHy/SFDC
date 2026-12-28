@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Role xmlns="http://soap.sforce.com/2006/04/metadata">
+    <name>Sales Team 1 Rep</name>
+    <description>영업1팀 영업사원.</description>
+    <mayForecastManagerShare>false</mayForecastManagerShare>
+    <opportunityAccessLevel>None</opportunityAccessLevel>
+    <parentRole>Sales_Team1_Lead</parentRole>
+</Role>
