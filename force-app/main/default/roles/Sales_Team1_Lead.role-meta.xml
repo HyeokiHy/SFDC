@@ -3,5 +3,4 @@
     <name>Sales Team 1 Lead</name>
     <description>영업1팀장. 역할 계층으로 팀원의 영업기회를 조회하고 수정한다.</description>
     <mayForecastManagerShare>false</mayForecastManagerShare>
-    <opportunityAccessLevel>None</opportunityAccessLevel>
 </Role>
