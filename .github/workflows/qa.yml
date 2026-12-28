@@ -68,10 +68,10 @@ jobs:
         run: ./scripts/sf-login.sh
       - name: Deploy organization-wide default
         if: inputs.deploy == 'sharing-default'
-        run: sf project deploy start --source-dir force-app/main/default/objects --target-org qa --wait 20
+        run: ./scripts/sf-deploy.sh --source-dir force-app/main/default/objects --wait 20
       - name: Deploy everything
         if: inputs.deploy == 'all'
-        run: sf project deploy start --source-dir force-app --target-org qa --test-level RunSpecifiedTests --tests OpportunityVisibilityTest --wait 20
+        run: ./scripts/sf-deploy.sh --source-dir force-app --test-level RunSpecifiedTests --tests OpportunityVisibilityTest --wait 20
 
   permissions:
     name: Permission matrix (dry run)
