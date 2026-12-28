@@ -3,5 +3,6 @@
     <name>Sales Team 2 Rep</name>
     <description>영업2팀 영업사원.</description>
     <mayForecastManagerShare>false</mayForecastManagerShare>
+    <opportunityAccessLevel>None</opportunityAccessLevel>
     <parentRole>Sales_Team2_Lead</parentRole>
 </Role>
