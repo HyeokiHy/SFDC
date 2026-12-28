@@ -6,3 +6,5 @@ blob-report/
 .promptfoo/
 ai-tests/output/
 .DS_Store
+.sf/
+.sfdx/

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>Team1_Peers_Read</fullName>
+        <accessLevel>Read</accessLevel>
+        <description>영업1팀 동료끼리는 조회만 할 수 있다.</description>
+        <label>Team1 Peers Read</label>
+        <sharedTo>
+            <role>Sales_Team1_Rep</role>
+        </sharedTo>
+        <sharedFrom>
+            <role>Sales_Team1_Rep</role>
+        </sharedFrom>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>Team2_Peers_Read</fullName>
+        <accessLevel>Read</accessLevel>
+        <description>영업2팀 동료끼리는 조회만 할 수 있다.</description>
+        <label>Team2 Peers Read</label>
+        <sharedTo>
+            <role>Sales_Team2_Rep</role>
+        </sharedTo>
+        <sharedFrom>
+            <role>Sales_Team2_Rep</role>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>

@@ -41,6 +41,26 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  permissions:
+    name: Permission matrix (dry run)
+    runs-on: ubuntu-latest
+    env:
+      SF_LOGIN_URL: ${{ secrets.SF_LOGIN_URL }}
+      SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
+      SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
+      SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli@2.162.7
+      - name: Log in
+        run: ./scripts/sf-login.sh
+      - name: Verify permissions and planted defects
+        run: node scripts/verify-permissions.mjs
+
   ai-eval:
     name: AI assistant eval
     runs-on: ubuntu-latest
